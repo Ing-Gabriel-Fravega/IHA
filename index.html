@@ -620,170 +620,136 @@ Activar experiencia sonora en IHA®
  <br><br>
 <br><br>
     
+<div id="red-biomolecular-yellow" style="background:#0b0f1a;"></div>      
 <script>
-  (function() {
-    function iniciarRedBiomolecular() {
-      var containerYellow1 = document.getElementById("red-biomolecular-yellow1");
-      if (!containerYellow1) return;
+const canvasYellow = document.createElement("canvas");
+const containerYellow = document.getElementById("red-biomolecular-yellow");
 
-      containerYellow1.innerHTML = "";
+canvasYellow.width = containerYellow.offsetWidth;
+canvasYellow.height = 250;
 
-      var canvasYellow1 = document.createElement("canvas");
-      canvasYellow1.style.display = "block";
-      canvasYellow1.style.width = "100%";
-      canvasYellow1.width = containerYellow1.clientWidth || window.innerWidth || 800;
-      canvasYellow1.height = 250;
+containerYellow.appendChild(canvasYellow);
 
-      containerYellow1.appendChild(canvasYellow1);
-      var ctxYellow1 = canvasYellow1.getContext("2d");
+const ctxYellow = canvasYellow.getContext("2d");
 
-      window.addEventListener("resize", function() {
-        if (containerYellow1.clientWidth > 0) {
-          canvasYellow1.width = containerYellow1.clientWidth;
-        }
-      });
+let particlesYellow = [];
 
-      var particlesYellow1 = [];
-      for (var i = 0; i < 60; i++) {
-        particlesYellow1.push({
-          x: Math.random() * canvasYellow1.width,
-          y: Math.random() * canvasYellow1.height,
-          vx: (Math.random() - 0.5) * 1.3,
-          vy: (Math.random() - 0.5) * 1.3
-        });
+for (let i = 0; i < 60; i++) {
+  particlesYellow.push({
+    x: Math.random() * canvasYellow.width,
+    y: Math.random() * canvasYellow.height,
+    vx: (Math.random() - 0.5) * 0.5,
+    vy: (Math.random() - 0.5) * 0.5
+  });
+}
+
+let flashesYellow = [];
+let floatingTextsYellow = [];
+let impactCountYellow = 0;
+let activeCollisionsYellow = {};
+
+function drawYellow() {
+  ctxYellow.clearRect(0, 0, canvasYellow.width, canvasYellow.height);
+
+  particlesYellow.forEach((pY, indexY) => {
+    pY.x += pY.vx;
+    pY.y += pY.vy;
+
+    if (pY.x < 0 || pY.x > canvasYellow.width) pY.vx *= -1;
+    if (pY.y < 0 || pY.y > canvasYellow.height) pY.vy *= -1;
+
+    // Dibujar la partícula amarilla
+    ctxYellow.beginPath();
+    ctxYellow.arc(pY.x, pY.y, 2, 0, Math.PI * 2);
+    ctxYellow.fillStyle = "yellow";
+    ctxYellow.fill();
+
+    particlesYellow.forEach((p2Y, jY) => {
+      if (indexY === jY) return;
+
+      let dxY = pY.x - p2Y.x;
+      let dyY = pY.y - p2Y.y;
+      let distY = Math.sqrt(dxY * dxY + dyY * dyY);
+
+      if (distY < 80) {
+        ctxYellow.beginPath();
+        ctxYellow.moveTo(pY.x, pY.y);
+        ctxYellow.lineTo(p2Y.x, p2Y.y);
+        ctxYellow.strokeStyle = "rgba(255,255,0,0.15)";
+        ctxYellow.stroke();
       }
 
-      var flashesYellow1 = [];
-      var floatingTextsYellow1 = [];
-      var impactCountYellow1 = 0;
-      var activeCollisionsYellow1 = {};
+      let pairKey = indexY < jY ? `${indexY}-${jY}` : `${jY}-${indexY}`;
 
-      function drawYellow1() {
-        ctxYellow1.clearRect(0, 0, canvasYellow1.width, canvasYellow1.height);
+      // Colisión: crear onda de destello y contar impacto
+      if (distY < 5) {
+        flashesYellow.push({x: pY.x, y: pY.y, radius: 0, alpha: 0.6, maxRadius: 40});
 
-        for (var indexY = 0; indexY < particlesYellow1.length; indexY++) {
-          var pY = particlesYellow1[indexY];
-          pY.x += pY.vx;
-          pY.y += pY.vy;
+        if (!activeCollisionsYellow[pairKey]) {
+          activeCollisionsYellow[pairKey] = true;
+          impactCountYellow++;
 
-          if (pY.x < 0 || pY.x > canvasYellow1.width) pY.vx *= -1;
-          if (pY.y < 0 || pY.y > canvasYellow1.height) pY.vy *= -1;
-
-          ctxYellow1.beginPath();
-          ctxYellow1.arc(pY.x, pY.y, 2, 0, Math.PI * 2);
-          ctxYellow1.fillStyle = "#ffff00";
-          ctxYellow1.fill();
-
-          for (var jY = indexY + 1; jY < particlesYellow1.length; jY++) {
-            var p2Y = particlesYellow1[jY];
-            var dxY = pY.x - p2Y.x;
-            var dyY = pY.y - p2Y.y;
-            var distY = Math.sqrt(dxY * dxY + dyY * dyY);
-
-            if (distY < 80) {
-              ctxYellow1.beginPath();
-              ctxYellow1.moveTo(pY.x, pY.y);
-              ctxYellow1.lineTo(p2Y.x, p2Y.y);
-              ctxYellow1.strokeStyle = "rgba(255,255,0,0.15)";
-              ctxYellow1.stroke();
-            }
-
-            var pairKey = indexY + "-" + jY;
-
-            if (distY < 13) {
-              if (!activeCollisionsYellow1[pairKey]) {
-                activeCollisionsYellow1[pairKey] = true;
-                impactCountYellow1++;
-
-                var impactX = (pY.x + p2Y.x) / 2;
-                var impactY = (pY.y + p2Y.y) / 2;
-
-                var labelText = null;
-                if (impactCountYellow1 % 50 === 0) {
-                  labelText = "Ingeniero Gabriel Frávega®";
-                } else if (impactCountYellow1 % 20 === 0) {
-                  labelText = "IHA®";
-                }
-
-                if (labelText) {
-                  floatingTextsYellow1.push({
-                    text: labelText,
-                    x: impactX,
-                    y: impactY,
-                    startTime: Date.now(),
-                    duration: 5000
-                  });
-                }
-
-                flashesYellow1.push({
-                  x: impactX,
-                  y: impactY,
-                  radius: 0,
-                  alpha: 0.7
-                });
-              }
-            } else {
-              delete activeCollisionsYellow1[pairKey];
-            }
-          }
-        }
-
-        for (var iY = flashesYellow1.length - 1; iY >= 0; iY--) {
-          var fY = flashesYellow1[iY];
-          ctxYellow1.beginPath();
-          ctxYellow1.arc(fY.x, fY.y, fY.radius, 0, Math.PI * 2);
-          ctxYellow1.strokeStyle = "rgba(255,255,0," + fY.alpha + ")";
-          ctxYellow1.lineWidth = 2;
-          ctxYellow1.stroke();
-
-          fY.radius += 2;
-          fY.alpha -= 0.02;
-          if (fY.alpha <= 0) flashesYellow1.splice(iY, 1);
-        }
-
-        var now = Date.now();
-        for (var tY = floatingTextsYellow1.length - 1; tY >= 0; tY--) {
-          var item = floatingTextsYellow1[tY];
-          var elapsed = now - item.startTime;
-
-          if (elapsed >= item.duration) {
-            floatingTextsYellow1.splice(tY, 1);
-            continue;
+          let labelText = null;
+          if (impactCountYellow % 50 === 0) {
+            labelText = "Ingeniero Gabriel Frávega®";
+          } else if (impactCountYellow % 20 === 0) {
+            labelText = "IHA®";
           }
 
-          var alpha = elapsed > 4000 ? Math.max(0, 1 - (elapsed - 4000) / 1000) : 1;
-
-          ctxYellow1.save();
-          ctxYellow1.font = "bold 17px Arial, sans-serif";
-          var textWidth = ctxYellow1.measureText(item.text).width;
-          var drawX = Math.min(Math.max(item.x - textWidth / 2, 14), canvasYellow1.width - textWidth - 14);
-          var drawY = Math.min(Math.max(item.y, 26), canvasYellow1.height - 14);
-
-          ctxYellow1.fillStyle = "rgba(11, 15, 26, " + (alpha * 0.9) + ")";
-          ctxYellow1.fillRect(drawX - 8, drawY - 18, textWidth + 16, 24);
-          ctxYellow1.strokeStyle = "rgba(255, 255, 0, " + (alpha * 0.6) + ")";
-          ctxYellow1.lineWidth = 1;
-          ctxYellow1.strokeRect(drawX - 8, drawY - 18, textWidth + 16, 24);
-
-          ctxYellow1.fillStyle = "rgba(255, 255, 255, " + alpha + ")";
-          ctxYellow1.fillText(item.text, drawX, drawY);
-          ctxYellow1.restore();
+          if (labelText) {
+            floatingTextsYellow.push({
+              text: labelText,
+              x: pY.x,
+              y: pY.y,
+              alpha: 1
+            });
+          }
         }
-
-        requestAnimationFrame(drawYellow1);
+      } else {
+        delete activeCollisionsYellow[pairKey];
       }
+    });
+  });
 
-      drawYellow1();
-    }
+  // Dibujar destellos como ondas
+  flashesYellow.forEach((fY, iY) => {
+    ctxYellow.beginPath();
+    ctxYellow.arc(fY.x, fY.y, fY.radius, 0, Math.PI * 2);
+    ctxYellow.strokeStyle = `rgba(255,255,0,${fY.alpha})`;
+    ctxYellow.lineWidth = 2;
+    ctxYellow.stroke();
 
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", iniciarRedBiomolecular);
-    } else {
-      iniciarRedBiomolecular();
-    }
-  })();
+    fY.radius += 2;
+    fY.alpha -= 0.02;
+    if (fY.alpha <= 0) flashesYellow.splice(iY, 1);
+  });
+
+  // Dibujar carteles flotantes
+  for (let tY = floatingTextsYellow.length - 1; tY >= 0; tY--) {
+    let item = floatingTextsYellow[tY];
+    ctxYellow.font = "bold 16px Arial, sans-serif";
+    let textWidth = ctxYellow.measureText(item.text).width;
+    let drawX = Math.min(Math.max(item.x - textWidth / 2, 12), canvasYellow.width - textWidth - 12);
+    let drawY = Math.min(Math.max(item.y, 24), canvasYellow.height - 12);
+
+    ctxYellow.fillStyle = `rgba(11, 15, 26, ${item.alpha * 0.9})`;
+    ctxYellow.fillRect(drawX - 8, drawY - 17, textWidth + 16, 23);
+    ctxYellow.strokeStyle = `rgba(255, 255, 0, ${item.alpha * 0.7})`;
+    ctxYellow.lineWidth = 1;
+    ctxYellow.strokeRect(drawX - 8, drawY - 17, textWidth + 16, 23);
+
+    ctxYellow.fillStyle = `rgba(255, 255, 255, ${item.alpha})`;
+    ctxYellow.fillText(item.text, drawX, drawY);
+
+    item.alpha -= 0.005;
+    if (item.alpha <= 0) floatingTextsYellow.splice(tY, 1);
+  }
+
+  requestAnimationFrame(drawYellow);
+}
+
+drawYellow();
 </script>
-
     
  </section>
   
