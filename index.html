@@ -758,199 +758,164 @@ drawYellow();
   <section class="sobre-mi"> 
 
     
-<div id="red-biomolecular-yellow" style="background:#0b0f1a;"></div>      
+<section class="sobre-mi"> 
+<div id="red-biomolecular-neon-2" style="background:#0b0f1a;"></div>      
 <script>
-const canvasYellow = document.createElement("canvas");
-const containerYellow = document.getElementById("red-biomolecular-yellow");
+(function() {
+  const container = document.getElementById("red-biomolecular-neon-2");
+  const canvas = document.createElement("canvas");
 
-canvasYellow.width = containerYellow.offsetWidth;
-canvasYellow.height = 250;
+  canvas.width = container.offsetWidth || 800;
+  canvas.height = 250;
 
-containerYellow.appendChild(canvasYellow);
+  container.appendChild(canvas);
 
-const ctxYellow = canvasYellow.getContext("2d");
+  const ctx = canvas.getContext("2d");
 
-let particlesYellow = [];
+  let particles = [];
 
-for (let i = 0; i < 60; i++) {
-  particlesYellow.push({
-    x: Math.random() * canvasYellow.width,
-    y: Math.random() * canvasYellow.height,
-    vx: (Math.random() - 0.5) * 0.5,
-    vy: (Math.random() - 0.5) * 0.5
-  });
-}
-
-let flashesYellow = [];
-let floatingTextsYellow = [];
-let impactCountYellow = 0;
-let activeCollisionsYellow = {};
-
-function drawYellow() {
-  ctxYellow.clearRect(0, 0, canvasYellow.width, canvasYellow.height);
-
-  particlesYellow.forEach((pY, indexY) => {
-    pY.x += pY.vx;
-    pY.y += pY.vy;
-
-    if (pY.x < 0 || pY.x > canvasYellow.width) pY.vx *= -1;
-    if (pY.y < 0 || pY.y > canvasYellow.height) pY.vy *= -1;
-
-    // Dibujar la partícula amarilla
-    ctxYellow.beginPath();
-    ctxYellow.arc(pY.x, pY.y, 2, 0, Math.PI * 2);
-    ctxYellow.fillStyle = "yellow";
-    ctxYellow.fill();
-
-    particlesYellow.forEach((p2Y, jY) => {
-      if (indexY === jY) return;
-
-      let dxY = pY.x - p2Y.x;
-      let dyY = pY.y - p2Y.y;
-      let distY = Math.sqrt(dxY * dxY + dyY * dyY);
-
-      if (distY < 80) {
-        ctxYellow.beginPath();
-        ctxYellow.moveTo(pY.x, pY.y);
-        ctxYellow.lineTo(p2Y.x, p2Y.y);
-        ctxYellow.strokeStyle = "rgba(255,255,0,0.15)";
-        ctxYellow.stroke();
-      }
-
-      let pairKey = indexY < jY ? `${indexY}-${jY}` : `${jY}-${indexY}`;
-
-      // Colisión: crear onda de destello y contar impacto
-      if (distY < 5) {
-        flashesYellow.push({x: pY.x, y: pY.y, radius: 0, alpha: 0.6, maxRadius: 40});
-
-        if (!activeCollisionsYellow[pairKey]) {
-          activeCollisionsYellow[pairKey] = true;
-          impactCountYellow++;
-
-          let labelText = null;
-          if (impactCountYellow % 50 === 0) {
-            labelText = "Ingeniero Gabriel Frávega®";
-          } else if (impactCountYellow % 20 === 0) {
-            labelText = "IHA®";
-          }
-
-          if (labelText) {
-            floatingTextsYellow.push({
-              text: labelText,
-              x: pY.x,
-              y: pY.y,
-              alpha: 1,
-              // 🟢 === AGREGADO POR MÍ (IDENTIFICADOR NEÓN) ===
-              isNeon: labelText === "Ingeniero Gabriel Frávega®"
-              // 🟢 ===========================================
-            });
-          }
-        }
-      } else {
-        delete activeCollisionsYellow[pairKey];
-      }
+  for (let i = 0; i < 60; i++) {
+    particles.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      vx: (Math.random() - 0.5) * 0.5,
+      vy: (Math.random() - 0.5) * 0.5
     });
-  });
-
-  // Dibujar destellos como ondas
-  flashesYellow.forEach((fY, iY) => {
-    ctxYellow.beginPath();
-    ctxYellow.arc(fY.x, fY.y, fY.radius, 0, Math.PI * 2);
-    ctxYellow.strokeStyle = `rgba(255,255,0,${fY.alpha})`;
-    ctxYellow.lineWidth = 2;
-    ctxYellow.stroke();
-
-    fY.radius += 2;
-    fY.alpha -= 0.02;
-    if (fY.alpha <= 0) flashesYellow.splice(iY, 1);
-  });
-
-  // Dibujar carteles flotantes
-  for (let tY = floatingTextsYellow.length - 1; tY >= 0; tY--) {
-    let item = floatingTextsYellow[tY];
-
-    // 🟢 === INICIO MODIFICACIÓN (EFECTO NEÓN IMPACTANTE) ===
-    if (item.isNeon) {
-      ctxYellow.save(); // Guardamos estado para no afectar al resto del canvas
-      
-      // Efecto de pulso eléctrico rápido
-      let pulse = 0.75 + 0.25 * Math.sin(Date.now() * 0.02);
-      
-      ctxYellow.font = "bold 18px Arial, sans-serif";
-      let textWidth = ctxYellow.measureText(item.text).width;
-      let drawX = Math.min(Math.max(item.x - textWidth / 2, 16), canvasYellow.width - textWidth - 16);
-      let drawY = Math.min(Math.max(item.y, 28), canvasYellow.height - 16);
-
-      // Resplandor exterior Neón Cyan Eléctrico
-      ctxYellow.shadowColor = `rgba(0, 255, 255, ${item.alpha * pulse})`;
-      ctxYellow.shadowBlur = 25;
-
-      // Fondo oscuro semi-transparente
-      ctxYellow.fillStyle = `rgba(5, 12, 25, ${item.alpha * 0.95})`;
-      ctxYellow.fillRect(drawX - 10, drawY - 20, textWidth + 20, 28);
-
-      // Borde Neón brillante
-      ctxYellow.strokeStyle = `rgba(0, 255, 255, ${item.alpha})`;
-      ctxYellow.lineWidth = 2;
-      ctxYellow.strokeRect(drawX - 10, drawY - 20, textWidth + 20, 28);
-
-      // Texto blanco nuclear con halo cyan
-      ctxYellow.shadowColor = `rgba(0, 255, 255, ${item.alpha})`;
-      ctxYellow.shadowBlur = 15;
-      ctxYellow.fillStyle = `rgba(255, 255, 255, ${item.alpha})`;
-      ctxYellow.fillText(item.text, drawX, drawY);
-
-      ctxYellow.restore(); // Restauramos estado normal
-      
-      // Se desvanece un poco más lento para que se luzca más tiempo
-      item.alpha -= 0.0035; 
-      
-    } else {
-    // 🟢 === FIN MODIFICACIÓN (DE AQUÍ PARA ABAJO ES TU CÓDIGO ORIGINAL INTACTO) ===
-
-      ctxYellow.font = "bold 16px Arial, sans-serif";
-      let textWidth = ctxYellow.measureText(item.text).width;
-      let drawX = Math.min(Math.max(item.x - textWidth / 2, 12), canvasYellow.width - textWidth - 12);
-      let drawY = Math.min(Math.max(item.y, 24), canvasYellow.height - 12);
-
-      ctxYellow.fillStyle = `rgba(11, 15, 26, ${item.alpha * 0.9})`;
-      ctxYellow.fillRect(drawX - 8, drawY - 17, textWidth + 16, 23);
-      ctxYellow.strokeStyle = `rgba(255, 255, 0, ${item.alpha * 0.7})`;
-      ctxYellow.lineWidth = 1;
-      ctxYellow.strokeRect(drawX - 8, drawY - 17, textWidth + 16, 23);
-
-      ctxYellow.fillStyle = `rgba(255, 255, 255, ${item.alpha})`;
-      ctxYellow.fillText(item.text, drawX, drawY);
-
-      item.alpha -= 0.005;
-
-    // 🟢 === CIERRE DE LLAVE AGREGADA ===
-    }
-    // 🟢 =================================
-
-    if (item.alpha <= 0) floatingTextsYellow.splice(tY, 1);
   }
 
-  requestAnimationFrame(drawYellow);
-}
+  let flashes = [];
+  let floatingTexts = [];
+  let impactCount = 0;
+  let activeCollisions = {};
 
-drawYellow();
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    particles.forEach((p1, index1) => {
+      p1.x += p1.vx;
+      p1.y += p1.vy;
+
+      if (p1.x < 0 || p1.x > canvas.width) p1.vx *= -1;
+      if (p1.y < 0 || p1.y > canvas.height) p1.vy *= -1;
+
+      ctx.beginPath();
+      ctx.arc(p1.x, p1.y, 2, 0, Math.PI * 2);
+      ctx.fillStyle = "yellow";
+      ctx.fill();
+
+      particles.forEach((p2, index2) => {
+        if (index1 === index2) return;
+
+        let dx = p1.x - p2.x;
+        let dy = p1.y - p2.y;
+        let dist = Math.sqrt(dx * dx + dy * dy);
+
+        if (dist < 80) {
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.strokeStyle = "rgba(255,255,0,0.15)";
+          ctx.stroke();
+        }
+
+        let pairKey = index1 < index2 ? `${index1}-${index2}` : `${index2}-${index1}`;
+
+        if (dist < 5) {
+          flashes.push({x: p1.x, y: p1.y, radius: 0, alpha: 0.6, maxRadius: 40});
+
+          if (!activeCollisions[pairKey]) {
+            activeCollisions[pairKey] = true;
+            impactCount++;
+
+            let labelText = null;
+            if (impactCount % 12 === 0) {
+              labelText = "Ingeniero Gabriel Frávega®";
+            } else if (impactCount % 4 === 0) {
+              labelText = "IHA®";
+            }
+
+            if (labelText) {
+              floatingTexts.push({
+                text: labelText,
+                x: p1.x,
+                y: p1.y,
+                alpha: 1,
+                esNeon: labelText === "Ingeniero Gabriel Frávega®"
+              });
+            }
+          }
+        } else {
+          delete activeCollisions[pairKey];
+        }
+      });
+    });
+
+    flashes.forEach((f, i) => {
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(255,255,0,${f.alpha})`;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      f.radius += 2;
+      f.alpha -= 0.02;
+      if (f.alpha <= 0) flashes.splice(i, 1);
+    });
+
+    for (let t = floatingTexts.length - 1; t >= 0; t--) {
+      let item = floatingTexts[t];
+
+      ctx.font = "bold 17px Arial, sans-serif";
+      let textWidth = ctx.measureText(item.text).width;
+      let drawX = Math.min(Math.max(item.x - textWidth / 2, 12), canvas.width - textWidth - 12);
+      let drawY = Math.min(Math.max(item.y, 24), canvas.height - 12);
+
+      if (item.esNeon) {
+        // Halo Neón exterior
+        ctx.fillStyle = `rgba(0, 255, 255, ${item.alpha * 0.25})`;
+        ctx.fillRect(drawX - 12, drawY - 21, textWidth + 24, 30);
+
+        // Fondo oscuro
+        ctx.fillStyle = `rgba(6, 12, 24, ${item.alpha * 0.95})`;
+        ctx.fillRect(drawX - 9, drawY - 18, textWidth + 18, 24);
+
+        // Borde Neón
+        ctx.strokeStyle = `rgba(0, 255, 255, ${item.alpha})`;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(drawX - 9, drawY - 18, textWidth + 18, 24);
+
+        // Letras en color Neón Cyan brillante con resplandor
+        ctx.fillStyle = `rgba(0, 255, 255, ${item.alpha * 0.5})`;
+        ctx.fillText(item.text, drawX + 1, drawY + 1);
+        ctx.fillText(item.text, drawX - 1, drawY - 1);
+
+        ctx.fillStyle = `rgba(180, 255, 255, ${item.alpha})`;
+        ctx.fillText(item.text, drawX, drawY);
+
+        item.alpha -= 0.004;
+      } else {
+        ctx.fillStyle = `rgba(11, 15, 26, ${item.alpha * 0.9})`;
+        ctx.fillRect(drawX - 8, drawY - 17, textWidth + 16, 23);
+        ctx.strokeStyle = `rgba(255, 255, 0, ${item.alpha * 0.7})`;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(drawX - 8, drawY - 17, textWidth + 16, 23);
+
+        ctx.fillStyle = `rgba(255, 255, 255, ${item.alpha})`;
+        ctx.fillText(item.text, drawX, drawY);
+
+        item.alpha -= 0.005;
+      }
+
+      if (item.alpha <= 0) floatingTexts.splice(t, 1);
+    }
+
+    requestAnimationFrame(draw);
+  }
+
+  draw();
+})();
 </script>
-    
- 
-
-
-
-
-
-
-
-    
- </section>
-  
-
-
-
+</section>
 
 
 
