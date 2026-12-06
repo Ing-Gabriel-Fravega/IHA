@@ -750,6 +750,195 @@ function drawYellow() {
 
 drawYellow();
 </script>
+
+
+<div id="red-biomolecular-yellow" style="background:#0b0f1a;"></div>      
+<script>
+const canvasYellow = document.createElement("canvas");
+const containerYellow = document.getElementById("red-biomolecular-yellow");
+
+canvasYellow.width = containerYellow.offsetWidth;
+canvasYellow.height = 250;
+
+containerYellow.appendChild(canvasYellow);
+
+const ctxYellow = canvasYellow.getContext("2d");
+
+let particlesYellow = [];
+
+for (let i = 0; i < 60; i++) {
+  particlesYellow.push({
+    x: Math.random() * canvasYellow.width,
+    y: Math.random() * canvasYellow.height,
+    vx: (Math.random() - 0.5) * 0.5,
+    vy: (Math.random() - 0.5) * 0.5
+  });
+}
+
+let flashesYellow = [];
+let floatingTextsYellow = [];
+let impactCountYellow = 0;
+let activeCollisionsYellow = {};
+
+function drawYellow() {
+  ctxYellow.clearRect(0, 0, canvasYellow.width, canvasYellow.height);
+
+  particlesYellow.forEach((pY, indexY) => {
+    pY.x += pY.vx;
+    pY.y += pY.vy;
+
+    if (pY.x < 0 || pY.x > canvasYellow.width) pY.vx *= -1;
+    if (pY.y < 0 || pY.y > canvasYellow.height) pY.vy *= -1;
+
+    // Dibujar la partícula amarilla
+    ctxYellow.beginPath();
+    ctxYellow.arc(pY.x, pY.y, 2, 0, Math.PI * 2);
+    ctxYellow.fillStyle = "yellow";
+    ctxYellow.fill();
+
+    particlesYellow.forEach((p2Y, jY) => {
+      if (indexY === jY) return;
+
+      let dxY = pY.x - p2Y.x;
+      let dyY = pY.y - p2Y.y;
+      let distY = Math.sqrt(dxY * dxY + dyY * dyY);
+
+      if (distY < 80) {
+        ctxYellow.beginPath();
+        ctxYellow.moveTo(pY.x, pY.y);
+        ctxYellow.lineTo(p2Y.x, p2Y.y);
+        ctxYellow.strokeStyle = "rgba(255,255,0,0.15)";
+        ctxYellow.stroke();
+      }
+
+      let pairKey = indexY < jY ? `${indexY}-${jY}` : `${jY}-${indexY}`;
+
+      // Colisión: crear onda de destello y contar impacto
+      if (distY < 5) {
+        flashesYellow.push({x: pY.x, y: pY.y, radius: 0, alpha: 0.6, maxRadius: 40});
+
+        if (!activeCollisionsYellow[pairKey]) {
+          activeCollisionsYellow[pairKey] = true;
+          impactCountYellow++;
+
+          let labelText = null;
+          if (impactCountYellow % 50 === 0) {
+            labelText = "Ingeniero Gabriel Frávega®";
+          } else if (impactCountYellow % 20 === 0) {
+            labelText = "IHA®";
+          }
+
+          if (labelText) {
+            floatingTextsYellow.push({
+              text: labelText,
+              x: pY.x,
+              y: pY.y,
+              alpha: 1,
+              // 🟢 === AGREGADO POR MÍ (IDENTIFICADOR NEÓN) ===
+              isNeon: labelText === "Ingeniero Gabriel Frávega®"
+              // 🟢 ===========================================
+            });
+          }
+        }
+      } else {
+        delete activeCollisionsYellow[pairKey];
+      }
+    });
+  });
+
+  // Dibujar destellos como ondas
+  flashesYellow.forEach((fY, iY) => {
+    ctxYellow.beginPath();
+    ctxYellow.arc(fY.x, fY.y, fY.radius, 0, Math.PI * 2);
+    ctxYellow.strokeStyle = `rgba(255,255,0,${fY.alpha})`;
+    ctxYellow.lineWidth = 2;
+    ctxYellow.stroke();
+
+    fY.radius += 2;
+    fY.alpha -= 0.02;
+    if (fY.alpha <= 0) flashesYellow.splice(iY, 1);
+  });
+
+  // Dibujar carteles flotantes
+  for (let tY = floatingTextsYellow.length - 1; tY >= 0; tY--) {
+    let item = floatingTextsYellow[tY];
+
+    // 🟢 === INICIO MODIFICACIÓN (EFECTO NEÓN IMPACTANTE) ===
+    if (item.isNeon) {
+      ctxYellow.save(); // Guardamos estado para no afectar al resto del canvas
+      
+      // Efecto de pulso eléctrico rápido
+      let pulse = 0.75 + 0.25 * Math.sin(Date.now() * 0.02);
+      
+      ctxYellow.font = "bold 18px Arial, sans-serif";
+      let textWidth = ctxYellow.measureText(item.text).width;
+      let drawX = Math.min(Math.max(item.x - textWidth / 2, 16), canvasYellow.width - textWidth - 16);
+      let drawY = Math.min(Math.max(item.y, 28), canvasYellow.height - 16);
+
+      // Resplandor exterior Neón Cyan Eléctrico
+      ctxYellow.shadowColor = `rgba(0, 255, 255, ${item.alpha * pulse})`;
+      ctxYellow.shadowBlur = 25;
+
+      // Fondo oscuro semi-transparente
+      ctxYellow.fillStyle = `rgba(5, 12, 25, ${item.alpha * 0.95})`;
+      ctxYellow.fillRect(drawX - 10, drawY - 20, textWidth + 20, 28);
+
+      // Borde Neón brillante
+      ctxYellow.strokeStyle = `rgba(0, 255, 255, ${item.alpha})`;
+      ctxYellow.lineWidth = 2;
+      ctxYellow.strokeRect(drawX - 10, drawY - 20, textWidth + 20, 28);
+
+      // Texto blanco nuclear con halo cyan
+      ctxYellow.shadowColor = `rgba(0, 255, 255, ${item.alpha})`;
+      ctxYellow.shadowBlur = 15;
+      ctxYellow.fillStyle = `rgba(255, 255, 255, ${item.alpha})`;
+      ctxYellow.fillText(item.text, drawX, drawY);
+
+      ctxYellow.restore(); // Restauramos estado normal
+      
+      // Se desvanece un poco más lento para que se luzca más tiempo
+      item.alpha -= 0.0035; 
+      
+    } else {
+    // 🟢 === FIN MODIFICACIÓN (DE AQUÍ PARA ABAJO ES TU CÓDIGO ORIGINAL INTACTO) ===
+
+      ctxYellow.font = "bold 16px Arial, sans-serif";
+      let textWidth = ctxYellow.measureText(item.text).width;
+      let drawX = Math.min(Math.max(item.x - textWidth / 2, 12), canvasYellow.width - textWidth - 12);
+      let drawY = Math.min(Math.max(item.y, 24), canvasYellow.height - 12);
+
+      ctxYellow.fillStyle = `rgba(11, 15, 26, ${item.alpha * 0.9})`;
+      ctxYellow.fillRect(drawX - 8, drawY - 17, textWidth + 16, 23);
+      ctxYellow.strokeStyle = `rgba(255, 255, 0, ${item.alpha * 0.7})`;
+      ctxYellow.lineWidth = 1;
+      ctxYellow.strokeRect(drawX - 8, drawY - 17, textWidth + 16, 23);
+
+      ctxYellow.fillStyle = `rgba(255, 255, 255, ${item.alpha})`;
+      ctxYellow.fillText(item.text, drawX, drawY);
+
+      item.alpha -= 0.005;
+
+    // 🟢 === CIERRE DE LLAVE AGREGADA ===
+    }
+    // 🟢 =================================
+
+    if (item.alpha <= 0) floatingTextsYellow.splice(tY, 1);
+  }
+
+  requestAnimationFrame(drawYellow);
+}
+
+drawYellow();
+</script>
+    
+ 
+
+
+
+
+
+
+
     
  </section>
   
