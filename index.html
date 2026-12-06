@@ -920,6 +920,189 @@ drawYellow();
 
 
 
+
+
+<section class="sobre-mi"> 
+  <div id="red-biomolecular-neon-2" style="background:#0b0f1a; position:relative; overflow:hidden;">
+    
+    <!-- Reproductor integrado dentro del mismo contenedor -->
+    <div id="contenedor-video5" style="display:none; position:absolute; top:0; left:0; width:100%; height:100%; background:rgba(11, 15, 26, 0.92); z-index:10; align-items:center; justify-content:center;">
+      <video id="video5" style="max-width:100%; max-height:100%; border: 2px solid #00ffff; box-shadow: 0 0 15px rgba(0,255,255,0.5);" controls playsinline>
+        <!-- REEMPLAZA ESTA RUTA CON LA URL DE TU VIDEO -->
+        <source src="tu-video.mp4" type="video/mp4">
+        Tu navegador no soporta la etiqueta de video.
+      </video>
+      <button id="cerrar-video5" style="position:absolute; top:10px; right:15px; background:#060c18; color:#00ffff; border:1px solid #00ffff; padding:5px 10px; cursor:pointer; font-weight:bold; z-index:11;">✕ Cerrar</button>
+    </div>
+
+  </div>      
+
+  <script>
+  function playVideo5() {
+    const contenedorVid = document.getElementById('contenedor-video5');
+    const vid = document.getElementById('video5');
+    
+    if (contenedorVid.style.display === 'flex') return; // Evita reiniciarlo si ya está abierto
+
+    contenedorVid.style.display = 'flex';
+    vid.currentTime = 0;
+    vid.muted = false; // Intenta activar el sonido
+    
+    vid.play().catch(error => {
+      console.log("El navegador bloqueó el audio automático, reproduciendo en silencio:", error);
+      vid.muted = true;
+      vid.play();
+    });
+  }
+
+  (function() {
+    const container = document.getElementById("red-biomolecular-neon-2");
+    const contenedorVid = document.getElementById("contenedor-video5");
+    const vid = document.getElementById("video5");
+    const btnCerrar = document.getElementById("cerrar-video5");
+
+    // Cerrar el video manualmente o cuando termine
+    function ocultarVideo() {
+      vid.pause();
+      contenedorVid.style.display = "none";
+    }
+    btnCerrar.addEventListener("click", ocultarVideo);
+    vid.addEventListener("ended", ocultarVideo);
+
+    const canvas = document.createElement("canvas");
+    canvas.width = container.offsetWidth || 800;
+    canvas.height = 500;
+    container.appendChild(canvas);
+
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+
+    for (let i = 0; i < 60; i++) {
+      particles.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        vx: (Math.random() - 0.5) * 0.5,
+        vy: (Math.random() - 0.5) * 0.5
+      });
+    }
+
+    let flashes = [];
+    let floatingTexts = [];
+    let impactCount = 0;
+    let activeCollisions = {};
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      particles.forEach((p1, index1) => {
+        p1.x += p1.vx;
+        p1.y += p1.vy;
+
+        if (p1.x < 0 || p1.x > canvas.width) p1.vx *= -1;
+        if (p1.y < 0 || p1.y > canvas.height) p1.vy *= -1;
+
+        ctx.beginPath();
+        ctx.arc(p1.x, p1.y, 2, 0, Math.PI * 2);
+        ctx.fillStyle = "yellow";
+        ctx.fill();
+
+        particles.forEach((p2, index2) => {
+          if (index1 === index2) return;
+
+          let dx = p1.x - p2.x;
+          let dy = p1.y - p2.y;
+          let dist = Math.sqrt(dx * dx + dy * dy);
+
+          if (dist < 80) {
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.strokeStyle = "rgba(255,255,0,0.15)";
+            ctx.stroke();
+          }
+
+          let pairKey = index1 < index2 ? `${index1}-${index2}` : `${index2}-${index1}`;
+
+          if (dist < 5) {
+            flashes.push({x: p1.x, y: p1.y, radius: 0, alpha: 0.6, maxRadius: 40});
+
+            if (!activeCollisions[pairKey]) {
+              activeCollisions[pairKey] = true;
+              impactCount++;
+
+              if (impactCount % 50 === 0) {
+                // En lugar de mostrar "Ingeniero Gabriel Frávega®", ejecutamos el video
+                playVideo5();
+              } else if (impactCount % 20 === 0) {
+                floatingTexts.push({
+                  text: "IHA®",
+                  x: p1.x,
+                  y: p1.y,
+                  alpha: 1
+                });
+              }
+            }
+          } else {
+            delete activeCollisions[pairKey];
+          }
+        });
+      });
+
+      flashes.forEach((f, i) => {
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(255,255,0,${f.alpha})`;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        f.radius += 2;
+        f.alpha -= 0.02;
+        if (f.alpha <= 0) flashes.splice(i, 1);
+      });
+
+      for (let t = floatingTexts.length - 1; t >= 0; t--) {
+        let item = floatingTexts[t];
+
+        ctx.font = "bold 17px Arial, sans-serif";
+        let textWidth = ctx.measureText(item.text).width;
+        let drawX = Math.min(Math.max(item.x - textWidth / 2, 12), canvas.width - textWidth - 12);
+        let drawY = Math.min(Math.max(item.y, 24), canvas.height - 12);
+
+        ctx.fillStyle = `rgba(11, 15, 26, ${item.alpha * 0.9})`;
+        ctx.fillRect(drawX - 8, drawY - 17, textWidth + 16, 23);
+        ctx.strokeStyle = `rgba(255, 255, 0, ${item.alpha * 0.7})`;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(drawX - 8, drawY - 17, textWidth + 16, 23);
+
+        ctx.fillStyle = `rgba(255, 255, 255, ${item.alpha})`;
+        ctx.fillText(item.text, drawX, drawY);
+
+        item.alpha -= 0.005;
+
+        if (item.alpha <= 0) floatingTexts.splice(t, 1);
+      }
+
+      requestAnimationFrame(draw);
+    }
+
+    draw();
+  })();
+  </script>
+</section>
+Usa el código con precaución.
+
+Dos detalles importantes a tener en cuenta
+
+1. Ruta del video: Asegúrate de cambiar src="tu-video.mp4" por la URL o ruta real de tu archivo de video (o si ya tienes la etiqueta <video id="video5"> declarada en otra parte de tu HTML, dime cómo está armada para adaptarlo).
+2. Sonido automático: Los navegadores modernos (Chrome, Safari, Edge) bloquean la reproducción automática con sonido (vid.muted = false) si el usuario no ha hecho clic previamente en la página. Por seguridad, agregué un respaldo en el catch para que si el navegador lo bloquea, el video arranque igualmente en silencio y el usuario pueda activar el audio desde los controles.
+Si ya tienes la etiqueta <video id="video5"> escrita en otra parte de tu web o quieres ajustar el tamaño del contenedor (actualmente 250px de alto) para que el video se vea más grande, compárteme esos detalles y lo adapto a medida.
+
+    
+
+
+
+    
+
                 
 
   </section>
