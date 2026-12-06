@@ -921,33 +921,34 @@ drawYellow();
 
 
 
-
-<section class="sobre-mi"> 
+section class="sobre-mi"> 
+  <!-- Contenedor con posición relativa para superponer el video sobre el canvas -->
   <div id="red-biomolecular-neon-2" style="background:#0b0f1a; position:relative; overflow:hidden;">
     
-    <!-- Reproductor integrado dentro del mismo contenedor -->
-    <div id="contenedor-video5" style="display:none; position:absolute; top:0; left:0; width:100%; height:100%; background:rgba(11, 15, 26, 0.92); z-index:10; align-items:center; justify-content:center;">
-      <video id="video5" style="max-width:100%; max-height:100%; border: 2px solid #00ffff; box-shadow: 0 0 15px rgba(0,255,255,0.5);" controls playsinline>
-        <!-- REEMPLAZA ESTA RUTA CON LA URL DE TU VIDEO -->
-         <source src="MAMOL20.mp4" type="video/mp4">
-               Tu navegador no soporta la etiqueta de video.
-      </video>
-      <button id="cerrar-video5" style="position:absolute; top:10px; right:15px; background:#060c18; color:#00ffff; border:1px solid #00ffff; padding:5px 10px; cursor:pointer; font-weight:bold; z-index:11;">✕ Cerrar</button>
-    </div>
+    <!-- Reemplazá "tu-video.mp4" por la ruta real de tu archivo -->
+    <video id="video5" playsinline style="display:none; position:absolute; top:0; left:0; width:100%; height:100%; object-fit:cover; z-index:10;">
+      <source src="MAMOL20.mp4" type="video/mp4">
+    </video>
 
   </div>      
 
   <script>
-  function playVideo5() {
-    const contenedorVid = document.getElementById('contenedor-video5');
+  function playVideo5(onFinishCallback) {
     const vid = document.getElementById('video5');
-    
-    if (contenedorVid.style.display === 'flex') return; // Evita reiniciarlo si ya está abierto
+    if (!vid) return;
 
-    contenedorVid.style.display = 'flex';
+    vid.style.display = 'block';
     vid.currentTime = 0;
-    vid.muted = false; // Intenta activar el sonido
-    
+    vid.muted = false; // intenta activar el sonido
+
+    // Cuando termina el video, lo oculta y reanuda la animación
+    vid.onended = function() {
+      vid.style.display = 'none';
+      if (typeof onFinishCallback === 'function') {
+        onFinishCallback();
+      }
+    };
+
     vid.play().catch(error => {
       console.log("El navegador bloqueó el audio automático, reproduciendo en silencio:", error);
       vid.muted = true;
@@ -957,24 +958,15 @@ drawYellow();
 
   (function() {
     const container = document.getElementById("red-biomolecular-neon-2");
-    const contenedorVid = document.getElementById("contenedor-video5");
-    const vid = document.getElementById("video5");
-    const btnCerrar = document.getElementById("cerrar-video5");
-
-    // Cerrar el video manualmente o cuando termine
-    function ocultarVideo() {
-      vid.pause();
-      contenedorVid.style.display = "none";
-    }
-    btnCerrar.addEventListener("click", ocultarVideo);
-    vid.addEventListener("ended", ocultarVideo);
-
     const canvas = document.createElement("canvas");
+
     canvas.width = container.offsetWidth || 800;
-    canvas.height = 500;
+    canvas.height = 5000;
+
     container.appendChild(canvas);
 
     const ctx = canvas.getContext("2d");
+
     let particles = [];
 
     for (let i = 0; i < 60; i++) {
@@ -990,8 +982,12 @@ drawYellow();
     let floatingTexts = [];
     let impactCount = 0;
     let activeCollisions = {};
+    let isPlayingVideo = false; // Controla la pausa mientras corre el video
 
     function draw() {
+      // Si el video está corriendo, detenemos temporalmente el dibujado
+      if (isPlayingVideo) return;
+
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       particles.forEach((p1, index1) => {
@@ -1030,10 +1026,14 @@ drawYellow();
               activeCollisions[pairKey] = true;
               impactCount++;
 
-              if (impactCount % 50 === 0) {
-                // En lugar de mostrar "Ingeniero Gabriel Frávega®", ejecutamos el video
-                playVideo5();
-              } else if (impactCount % 20 === 0) {
+              if (impactCount % 12 === 0 && !isPlayingVideo) {
+                // En lugar de escribir "Ingeniero Gabriel Frávega®", corre el video
+                isPlayingVideo = true;
+                playVideo5(() => {
+                  isPlayingVideo = false;
+                  requestAnimationFrame(draw); // Reanuda exactamente donde quedó
+                });
+              } else if (impactCount % 4 === 0) {
                 floatingTexts.push({
                   text: "IHA®",
                   x: p1.x,
@@ -1082,7 +1082,9 @@ drawYellow();
         if (item.alpha <= 0) floatingTexts.splice(t, 1);
       }
 
-      requestAnimationFrame(draw);
+      if (!isPlayingVideo) {
+        requestAnimationFrame(draw);
+      }
     }
 
     draw();
@@ -1091,17 +1093,14 @@ drawYellow();
 </section>
 Usa el código con precaución.
 
-Dos detalles importantes a tener en cuenta
+Puntos importantes a revisar
 
-1. Ruta del video: Asegúrate de cambiar src="tu-video.mp4" por la URL o ruta real de tu archivo de video (o si ya tienes la etiqueta <video id="video5"> declarada en otra parte de tu HTML, dime cómo está armada para adaptarlo).
-2. Sonido automático: Los navegadores modernos (Chrome, Safari, Edge) bloquean la reproducción automática con sonido (vid.muted = false) si el usuario no ha hecho clic previamente en la página. Por seguridad, agregué un respaldo en el catch para que si el navegador lo bloquea, el video arranque igualmente en silencio y el usuario pueda activar el audio desde los controles.
-Si ya tienes la etiqueta <video id="video5"> escrita en otra parte de tu web o quieres ajustar el tamaño del contenedor (actualmente 250px de alto) para que el video se vea más grande, compárteme esos detalles y lo adapto a medida.
+1. Ruta del archivo: Cambiá tu-video.mp4 por el nombre o URL real de tu video. Si ya tenés la etiqueta <video id="video5"> en otra parte de la página, avisame para adaptarlo sin duplicarla.
+2. Proporción del video: El contenedor mide 250px de alto. Con object-fit: cover el video llena toda la caja sin deformarse; si preferís que se vea completo con bandas negras a los costados, cambialo a object-fit: contain.
+Si necesitás algún ajuste extra, contame:
+• ¿El video ya está cargado en otra parte de tu HTML o lo vas a poner adentro de este bloque?
+• ¿Preferís que ocupe todo el ancho/alto del bloque o que aparezca como un recuadro más chico centrado?
 
-    
-
-
-
-    
 
                 
 
